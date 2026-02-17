@@ -1,0 +1,15 @@
+[
+  {
+    "id": 1,
+    "title": "Laptop Lenovo",
+    "description": "Laptop para programar",
+    "code": "LEN123",
+    "price": 3500,
+    "status": true,
+    "stock": 10,
+    "category": "tecnologia",
+    "thumbnails": [
+      "img1.jpg"
+    ]
+  }
+]
