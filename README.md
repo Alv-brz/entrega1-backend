@@ -1,18 +1,23 @@
-# entrega1-backend
+# Backend - Entrega 2 (WebSockets + Handlebars)
+
+## Descripción
+Este proyecto consiste en un servidor backend desarrollado con Node.js, Express, Handlebars y Socket.io.
+
+Permite gestionar productos y visualizar cambios en tiempo real utilizando WebSockets.
+
+---
+
+## Tecnologías utilizadas
+
+- Node.js
+- Express
+- Handlebars
+- Socket.io
+- File System (fs)
+
+---
 
 ## Instalación
+
+```bash
 npm install
-
-## Ejecutar
-npm run start
-
-## Endpoints
-- GET /api/products
-- GET /api/products/:pid
-- POST /api/products
-- PUT /api/products/:pid
-- DELETE /api/products/:pid
-
-- POST /api/carts
-- GET /api/carts/:cid
-- POST /api/carts/:cid/product/:pid
