@@ -1,0 +1,13 @@
+<h1>Lista de Productos</h1>
+
+<a href="/realtimeproducts">Ir a Productos en Tiempo Real</a>
+
+<hr />
+
+<ul>
+  {{#each products}}
+    <li>
+      {{this.title}} - S/. {{this.price}}
+    </li>
+  {{/each}}
+</ul>

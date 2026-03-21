@@ -45,7 +45,6 @@ export default class ProductManager {
     const index = products.findIndex((p) => p.id === pid);
     if (index === -1) return null;
 
-    // No permitir actualizar el id
     const { id: _ignore, ...rest } = updatedFields ?? {};
 
     products[index] = {

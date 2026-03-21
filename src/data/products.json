@@ -11,5 +11,16 @@
     "thumbnails": [
       "img1.jpg"
     ]
+  },
+  {
+    "id": 2,
+    "title": "Nuevo",
+    "price": 5000,
+    "description": "Nuevo producto",
+    "code": "AUTO",
+    "status": true,
+    "stock": 10,
+    "category": "general",
+    "thumbnails": []
   }
 ]
