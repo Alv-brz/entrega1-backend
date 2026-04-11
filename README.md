@@ -23,7 +23,7 @@ Permite gestionar productos y carritos, incorporando funcionalidades como pagina
 1. Clonar el repositorio:
 
 ```bash
-git clone <TU_REPO_URL>
+git clone https://github.com/Alv-brz/entrega1-backend.git
 ```
 
 2. Instalar dependencias:
