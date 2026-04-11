@@ -1,4 +1,5 @@
 import { promises as fs } from "fs";
+import ProductManager from "./ProductManager.js";
 
 export default class CartManager {
   constructor(path) {
@@ -17,8 +18,22 @@ export default class CartManager {
 
   async getCartById(id) {
     const carts = await this.getCarts();
-    const cid = Number(id);
-    return carts.find((c) => c.id === cid);
+    const cart = carts.find((c) => c.id === Number(id));
+    if (!cart) return null;
+
+    const pm = new ProductManager("./src/data/products.json");
+    const products = await pm.getProducts();
+
+    const populatedProducts = cart.products.map((p) => {
+      const productData = products.find(prod => prod.id === p.product);
+
+      return {
+        product: productData || { error: "Producto no encontrado" },
+        quantity: p.quantity
+      };
+    });
+
+    return { ...cart, products: populatedProducts };
   }
 
   async createCart() {
@@ -34,7 +49,7 @@ export default class CartManager {
 
     carts.push(newCart);
 
-    await fs.writeFile(this.path, JSON.stringify(carts, null, 2), "utf-8");
+    await fs.writeFile(this.path, JSON.stringify(carts, null, 2));
 
     return newCart;
   }
@@ -45,12 +60,20 @@ export default class CartManager {
     const cartId = Number(cid);
     const productId = Number(pid);
 
+    const pm = new ProductManager("./src/data/products.json");
+    const products = await pm.getProducts();
+    const exists = products.find(p => p.id === productId);
+
+    if (!exists) return null;
+
     const cartIndex = carts.findIndex((c) => c.id === cartId);
     if (cartIndex === -1) return null;
 
     const cart = carts[cartIndex];
 
-    const prodIndex = cart.products.findIndex((p) => p.product === productId);
+    const prodIndex = cart.products.findIndex(
+      (p) => p.product === productId
+    );
 
     if (prodIndex !== -1) {
       cart.products[prodIndex].quantity += 1;
@@ -60,8 +83,86 @@ export default class CartManager {
 
     carts[cartIndex] = cart;
 
-    await fs.writeFile(this.path, JSON.stringify(carts, null, 2), "utf-8");
+    await fs.writeFile(this.path, JSON.stringify(carts, null, 2));
 
     return cart;
+  }
+
+  async deleteProductFromCart(cid, pid) {
+    const carts = await this.getCarts();
+
+    const cartId = Number(cid);
+    const productId = Number(pid);
+
+    const cartIndex = carts.findIndex((c) => c.id === cartId);
+    if (cartIndex === -1) return null;
+
+    const cart = carts[cartIndex];
+
+    cart.products = cart.products.filter(
+      (p) => p.product !== productId
+    );
+
+    carts[cartIndex] = cart;
+
+    await fs.writeFile(this.path, JSON.stringify(carts, null, 2));
+
+    return cart;
+  }
+
+  async updateCart(cid, products) {
+    const carts = await this.getCarts();
+
+    const cartId = Number(cid);
+
+    const cartIndex = carts.findIndex((c) => c.id === cartId);
+    if (cartIndex === -1) return null;
+
+    carts[cartIndex].products = products;
+
+    await fs.writeFile(this.path, JSON.stringify(carts, null, 2));
+
+    return carts[cartIndex];
+  }
+
+  async updateProductQuantity(cid, pid, quantity) {
+    if (quantity <= 0) return null;
+
+    const carts = await this.getCarts();
+
+    const cartId = Number(cid);
+    const productId = Number(pid);
+
+    const cartIndex = carts.findIndex((c) => c.id === cartId);
+    if (cartIndex === -1) return null;
+
+    const cart = carts[cartIndex];
+
+    const product = cart.products.find(
+      (p) => p.product === productId
+    );
+
+    if (!product) return null;
+
+    product.quantity = quantity;
+
+    await fs.writeFile(this.path, JSON.stringify(carts, null, 2));
+
+    return cart;
+  }
+
+  async clearCart(cid) {
+    const carts = await this.getCarts();
+
+    const cartId = Number(cid);
+
+    const cartIndex = carts.findIndex((c) => c.id === cartId);
+    if (cartIndex === -1) return null;
+
+    carts[cartIndex].products = [];
+
+    await fs.writeFile(this.path, JSON.stringify(carts, null, 2));
+
+    return carts[cartIndex];
   }
 }

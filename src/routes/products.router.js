@@ -4,102 +4,59 @@ import ProductManager from "../managers/ProductManager.js";
 const router = Router();
 const productManager = new ProductManager("./src/data/products.json");
 
+// GET con filtros PRO
 router.get("/", async (req, res) => {
   try {
-    const products = await productManager.getProducts();
-    return res.status(200).json(products);
-  } catch (error) {
-    return res.status(500).json({ error: "Error interno del servidor" });
-  }
-});
+    let { limit = 10, page = 1, sort, query } = req.query;
 
-router.get("/:pid", async (req, res) => {
-  try {
-    const product = await productManager.getProductById(req.params.pid);
+    limit = Number(limit);
+    page = Number(page);
 
-    if (!product) {
-      return res.status(404).json({ error: "Producto no encontrado" });
+    let products = await productManager.getProducts();
+
+    // 🔍 FILTRO (category o status)
+    if (query) {
+      if (query === "true" || query === "false") {
+        products = products.filter(p => p.status === (query === "true"));
+      } else {
+        products = products.filter(p => p.category === query);
+      }
     }
 
-    return res.status(200).json(product);
-  } catch (error) {
-    return res.status(500).json({ error: "Error interno del servidor" });
-  }
-});
-
-router.post("/", async (req, res) => {
-  try {
-    const {
-      title,
-      description,
-      code,
-      price,
-      status,
-      stock,
-      category,
-      thumbnails,
-    } = req.body;
-
-    if (
-      !title ||
-      !description ||
-      !code ||
-      price === undefined ||
-      status === undefined ||
-      stock === undefined ||
-      !category ||
-      thumbnails === undefined
-    ) {
-      return res.status(400).json({ error: "Faltan campos obligatorios" });
+    // 🔽 ORDENAMIENTO
+    if (sort === "asc") {
+      products.sort((a, b) => a.price - b.price);
+    } else if (sort === "desc") {
+      products.sort((a, b) => b.price - a.price);
     }
 
-    if (!Array.isArray(thumbnails)) {
-      return res.status(400).json({ error: "thumbnails debe ser un arreglo" });
-    }
+    // 📄 PAGINACIÓN
+    const totalProducts = products.length;
+    const totalPages = Math.ceil(totalProducts / limit);
 
-    const newProduct = await productManager.addProduct({
-      title,
-      description,
-      code,
-      price: Number(price),
-      status: Boolean(status),
-      stock: Number(stock),
-      category,
-      thumbnails,
+    const start = (page - 1) * limit;
+    const end = start + limit;
+
+    const payload = products.slice(start, end);
+
+    res.json({
+      status: "success",
+      payload,
+      totalPages,
+      prevPage: page > 1 ? page - 1 : null,
+      nextPage: page < totalPages ? page + 1 : null,
+      page,
+      hasPrevPage: page > 1,
+      hasNextPage: page < totalPages,
+      prevLink: page > 1 ? `http://localhost:8080/api/products?page=${page - 1}` : null,
+      nextLink: page < totalPages ? `http://localhost:8080/api/products?page=${page + 1}` : null
     });
 
-    return res.status(201).json(newProduct);
   } catch (error) {
-    return res.status(500).json({ error: "Error interno del servidor" });
-  }
-});
-
-router.put("/:pid", async (req, res) => {
-  try {
-    const pid = req.params.pid;
-    const updated = await productManager.updateProduct(pid, req.body);
-
-    if (!updated) {
-      return res.status(404).json({ error: "Producto no encontrado" });
-    }
-
-    return res.status(200).json(updated);
-  } catch (error) {
-    return res.status(500).json({ error: "Error interno del servidor" });
-  }
-});
-
-router.delete("/:pid", async (req, res) => {
-  try {
-    const deleted = await productManager.deleteProduct(req.params.pid);
-
-    if (!deleted) {
-      return res.status(404).json({ error: "Producto no encontrado" });
-    }
-
-    return res.status(200).json({ message: "Producto eliminado" });
-  } catch (error) {
-    return res.status(500).json({ error: "Error interno del servidor" });
+    res.status(500).json({
+      status: "error",
+      error: error.message
+    });
   }
 });
 

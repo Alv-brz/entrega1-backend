@@ -1,23 +1,21 @@
 [
   {
-    "id": 1,
-    "title": "Laptop Lenovo",
-    "description": "Laptop para programar",
-    "code": "LEN123",
-    "price": 3500,
+    "id": 2,
+    "title": "Mouse",
+    "description": "Nuevo producto",
+    "code": "AUTO-1775868048886",
+    "price": 100,
     "status": true,
     "stock": 10,
-    "category": "tecnologia",
-    "thumbnails": [
-      "img1.jpg"
-    ]
+    "category": "general",
+    "thumbnails": []
   },
   {
-    "id": 2,
-    "title": "Nuevo",
-    "price": 5000,
+    "id": 3,
+    "title": "Laptop",
     "description": "Nuevo producto",
-    "code": "AUTO",
+    "code": "AUTO-1775868520549",
+    "price": 2000,
     "status": true,
     "stock": 10,
     "category": "general",

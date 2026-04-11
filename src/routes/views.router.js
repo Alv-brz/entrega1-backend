@@ -10,8 +10,6 @@ router.get("/", async (req, res) => {
 });
 
 router.get("/realtimeproducts", async (req, res) => {
-  console.log(" Acceso a /realtimeproducts");
-
   const products = await productManager.getProducts();
   res.render("realTimeProducts", { products });
 });
